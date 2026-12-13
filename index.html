@@ -22,6 +22,7 @@
         
         <main class="page-content">
             <div class="dashboard-grid">
+                <!--
                 <div class="card safety-score-card">
                     <div class="card-header">
                         <span class="location-label">
@@ -40,7 +41,30 @@
                         <span class="trend-indicator trend-up" id="safety-trend-indicator">---%</span>
                     </div>
                 </div>
-
+                -->
+                <div class="card safety-score-card">
+                    <div class="card-header">
+                        <span class="location-label">
+                            <img src="icons/location-pin.svg" alt="location pin" class="icon-small">
+                            Your Current Location
+                        </span>
+                        <div class="card-header-actions">
+                            <img src="icons/shield.svg" alt="shield icon" class="icon-small safety-status-icon">
+                            <button type="button" id="refresh-safety-btn" class="refresh-score-btn" aria-label="Refresh safety score" title="Refresh safety score">
+                                ↻
+                            </button>
+                        </div>
+                    </div>
+                    <div class="safety-number">
+                        <span class="score-large" id="current-safety-score">--</span>
+                        <span class="score-total">/100</span>
+                    </div>
+                    <p id="safety-status-text" class="status-desc">Detecting location...</p>
+                    <div class="safety-status-row">
+                        <span class="status-text" id="current-safety-status">Calculating...</span>
+                        <span class="trend-indicator trend-up" id="safety-trend-indicator">---%</span>
+                    </div>
+                </div>
                 <div class="card sos-card" id="sos-trigger-card">
                     <button class="sos-button" onclick="triggerOfflineSOS()">SOS</button>
                     <p class="sos-subtext">Hold for 2 seconds</p>

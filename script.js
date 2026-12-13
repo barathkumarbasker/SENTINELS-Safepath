@@ -6,13 +6,198 @@
 
 // Define simulated location points and their safety scores (Chennai, India coordinates)
 // In a live system, this would be a predictive model API.
-const localSafetyIntelligence = [
-    { coords: [13.0418, 80.2337], score: 85, status: "Very Safe", description: "Central, high-visibility area." },
-    { coords: [13.0116, 80.2078], score: 78, status: "Generally Safe", description: "Standard urban environment." },
-    { coords: [12.9801, 80.2184], score: 55, status: "Cautionary", description: "Low lighting, higher crime index." },
-    { coords: [12.9631, 80.2452], score: 38, status: "Unsafe Zone", description: "Not recommended at night." },
-    { coords: [12.8996, 80.2209], score: 92, status: "High Security", description: "Gated community area." }
+
+// Representative baseline figures (0-100, higher = safer).
+// Replace with normalized metrics from official public datasets (e.g., NCRB / MoRTH).
+const publicSafetyReferenceData = [
+    // --- Chennai & Surrounding Hubs ---
+    {
+        name: "Maduravoyal",
+        aliases: ["maduravoyal", "maduravoyal bypass", "vanagaram", "porur"],
+        coords: [13.0656, 80.1746],
+        radiusKm: 10,
+        crimeSafetyScore: 76,
+        roadSafetyScore: 64,
+        source: "Baseline reference dataset"
+    },
+    {
+        name: "Guindy",
+        aliases: ["guindy", "guindy industrial estate", "alandur", "ekkaduthangal"],
+        coords: [13.0067, 80.2206],
+        radiusKm: 10,
+        crimeSafetyScore: 78,
+        roadSafetyScore: 68,
+        source: "Baseline reference dataset"
+    },
+    {
+        name: "Adyar",
+        aliases: ["adyar", "indira nagar", "besant nagar", "thiruvanmiyur"],
+        coords: [13.0012, 80.2565],
+        radiusKm: 10,
+        crimeSafetyScore: 84,
+        roadSafetyScore: 77,
+        source: "Baseline reference dataset"
+    },
+    {
+        name: "T. Nagar",
+        aliases: ["t. nagar", "thyagaraya nagar", "kodambakkam", "nungambakkam"],
+        coords: [13.0418, 80.2341],
+        radiusKm: 10,
+        crimeSafetyScore: 74,
+        roadSafetyScore: 70,
+        source: "Baseline reference dataset"
+    },
+    {
+        name: "Anna Nagar",
+        aliases: ["anna nagar", "ambattur", "koyambedu"],
+        coords: [13.0850, 80.2101],
+        radiusKm: 10,
+        crimeSafetyScore: 80,
+        roadSafetyScore: 72,
+        source: "Baseline reference dataset"
+    },
+    {
+        name: "Tambaram",
+        aliases: ["tambaram", "chromepet", "pallavaram", "vandalur"],
+        coords: [12.9249, 80.1000],
+        radiusKm: 10,
+        crimeSafetyScore: 77,
+        roadSafetyScore: 66,
+        source: "Baseline reference dataset"
+    },
+
+    // --- Other Major Indian Cities (10 km radius anchors) ---
+    {
+        name: "Bengaluru",
+        aliases: ["bengaluru", "bangalore", "koramangala", "whitefield", "indiranagar"],
+        coords: [12.9716, 77.5946],
+        radiusKm: 10,
+        crimeSafetyScore: 75,
+        roadSafetyScore: 69,
+        source: "Baseline reference dataset"
+    },
+    {
+        name: "Hyderabad",
+        aliases: ["hyderabad", "secunderabad", "gachibowli", "hitec city"],
+        coords: [17.3850, 78.4867],
+        radiusKm: 10,
+        crimeSafetyScore: 77,
+        roadSafetyScore: 71,
+        source: "Baseline reference dataset"
+    },
+    {
+        name: "Mumbai",
+        aliases: ["mumbai", "bombay", "andheri", "bandra", "dadar"],
+        coords: [19.0760, 72.8777],
+        radiusKm: 10,
+        crimeSafetyScore: 76,
+        roadSafetyScore: 72,
+        source: "Baseline reference dataset"
+    },
+    {
+        name: "New Delhi",
+        aliases: ["new delhi", "delhi", "connaught place", "dwarka", "rohini"],
+        coords: [28.6139, 77.2090],
+        radiusKm: 10,
+        crimeSafetyScore: 62,
+        roadSafetyScore: 68,
+        source: "Baseline reference dataset"
+    },
+    {
+        name: "Kolkata",
+        aliases: ["kolkata", "calcutta", "salt lake", "howrah"],
+        coords: [22.5726, 88.3639],
+        radiusKm: 10,
+        crimeSafetyScore: 79,
+        roadSafetyScore: 70,
+        source: "Baseline reference dataset"
+    },
+    {
+        name: "Pune",
+        aliases: ["pune", "hinjewadi", "kothrud", "viman nagar"],
+        coords: [18.5204, 73.8567],
+        radiusKm: 10,
+        crimeSafetyScore: 76,
+        roadSafetyScore: 67,
+        source: "Baseline reference dataset"
+    },
+    {
+        name: "Ahmedabad",
+        aliases: ["ahmedabad", "navrangpura", "sg highway"],
+        coords: [23.0225, 72.5714],
+        radiusKm: 10,
+        crimeSafetyScore: 78,
+        roadSafetyScore: 70,
+        source: "Baseline reference dataset"
+    },
+    {
+        name: "Jaipur",
+        aliases: ["jaipur", "pink city", "malviya nagar", "vaishali nagar"],
+        coords: [26.9124, 75.7873],
+        radiusKm: 10,
+        crimeSafetyScore: 72,
+        roadSafetyScore: 65,
+        source: "Baseline reference dataset"
+    },
+    {
+        name: "Coimbatore",
+        aliases: ["coimbatore", "rs puram", "peelamedu", "gandhipuram"],
+        coords: [11.0168, 76.9558],
+        radiusKm: 10,
+        crimeSafetyScore: 81,
+        roadSafetyScore: 71,
+        source: "Baseline reference dataset"
+    },
+    {
+        name: "Kochi",
+        aliases: ["kochi", "cochin", "ernakulam", "edappally"],
+        coords: [9.9312, 76.2673],
+        radiusKm: 10,
+        crimeSafetyScore: 82,
+        roadSafetyScore: 68,
+        source: "Baseline reference dataset"
+    },
+    {
+        name: "Chandigarh",
+        aliases: ["chandigarh", "sector 17"],
+        coords: [30.7333, 76.7794],
+        radiusKm: 10,
+        crimeSafetyScore: 75,
+        roadSafetyScore: 73,
+        source: "Baseline reference dataset"
+    },
+    {
+        name: "Lucknow",
+        aliases: ["lucknow", "gomti nagar", "hazratganj"],
+        coords: [26.8467, 80.9462],
+        radiusKm: 10,
+        crimeSafetyScore: 70,
+        roadSafetyScore: 64,
+        source: "Baseline reference dataset"
+    },
+    {
+        name: "Bhopal",
+        aliases: ["bhopal", "mp nagar", "arera colony"],
+        coords: [23.2599, 77.4126],
+        radiusKm: 10,
+        crimeSafetyScore: 73,
+        roadSafetyScore: 67,
+        source: "Baseline reference dataset"
+    },
+    {
+        name: "Guwahati",
+        aliases: ["guwahati", "dispur", "ganeshguri"],
+        coords: [26.1445, 91.7362],
+        radiusKm: 10,
+        crimeSafetyScore: 74,
+        roadSafetyScore: 66,
+        source: "Baseline reference dataset"
+    }
 ];
+
+function normalizeLocalityName(str = "") {
+    return str.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+}
 
 // LocalStorage keys for persistence
 const LOCAL_STORAGE_KEYS = {
@@ -20,32 +205,229 @@ const LOCAL_STORAGE_KEYS = {
     THREATS: 'safepath_threats'
 };
 
-// --- 2. Offline Simulation Logic ---
 
-// Get a simulated current location from the user (Chennai Default for Indian simulation)
-// In a live system, this would be browser geolocation API.
-async function getSimulatedCurrentLocation() {
-    // Chennai, India Default
+function findNearestLocalitySafety(currentLat, currentLon, localityName = "") {
+    const normalizedQuery = normalizeLocalityName(localityName);
+
+    if (normalizedQuery) {
+        const matched = publicSafetyReferenceData.find((item) => {
+            const normName = normalizeLocalityName(item.name);
+            if (normName === normalizedQuery || normalizedQuery.includes(normName) || normName.includes(normalizedQuery)) {
+                return true;
+            }
+            return (item.aliases || []).some((alias) => {
+                const normAlias = normalizeLocalityName(alias);
+                return normAlias === normalizedQuery || normalizedQuery.includes(normAlias);
+            });
+        });
+
+        if (matched) {
+            return {
+                ...matched,
+                matchedBy: "locality",
+                distanceKm: calculateDistance(currentLat, currentLon, matched.coords[0], matched.coords[1])
+            };
+        }
+    }
+
+    let nearest = publicSafetyReferenceData[0];
+    let minDistance = calculateDistance(
+        currentLat,
+        currentLon,
+        nearest.coords[0],
+        nearest.coords[1]
+    );
+
+    for (const entry of publicSafetyReferenceData) {
+        const dist = calculateDistance(currentLat, currentLon, entry.coords[0], entry.coords[1]);
+        if (dist < minDistance) {
+            minDistance = dist;
+            nearest = entry;
+        }
+    }
+
     return {
-        lat: 13.0116,
-        lon: 80.2078
+        ...nearest,
+        matchedBy: "nearest_location",
+        distanceKm: minDistance
     };
 }
 
-// Function to find the nearest intelligence point to a given coordinate
-function findNearestSafetyScore(currentLat, currentLon) {
-    let nearestPoint = localSafetyIntelligence[0];
-    let minDistance = calculateDistance(currentLat, currentLon, localSafetyIntelligence[0].coords[0], localSafetyIntelligence[0].coords[1]);
-
-    localSafetyIntelligence.forEach(point => {
-        const dist = calculateDistance(currentLat, currentLon, point.coords[0], point.coords[1]);
-        if (dist < minDistance) {
-            minDistance = dist;
-            nearestPoint = point;
+function getBrowserCoordinates(options = {}) {
+    return new Promise((resolve, reject) => {
+        if (!navigator.geolocation) {
+            reject(new Error("Geolocation not supported"));
+            return;
         }
+        navigator.geolocation.getCurrentPosition(resolve, reject, {
+            enableHighAccuracy: true,
+            timeout: 10000,
+            maximumAge: 30000,
+            ...options
+        });
     });
+}
 
-    return nearestPoint;
+async function reverseGeocodeLocality(lat, lon) {
+    try {
+        const res = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}`,
+            { headers: { "User-Agent": "SafepathAI_Student_Project" } }
+        );
+        if (!res.ok) return "";
+        const data = await res.json();
+        return (
+            data.address?.suburb ||
+            data.address?.neighbourhood ||
+            data.address?.city_district ||
+            data.address?.city ||
+            ""
+        );
+    } catch {
+        return "";
+    }
+}
+
+async function fetchOsmSafetySignals(lat, lon) {
+    const query = `
+        [out:json][timeout:10];
+        (
+          way(around:600,${lat},${lon})["highway"];
+          node(around:600,${lat},${lon})["highway"="street_lamp"];
+          nwr(around:5000,${lat},${lon})["amenity"~"police|hospital|clinic|fire_station"];
+        );
+        out center;
+    `;
+
+    const res = await fetch("https://overpass-api.de/api/interpreter", {
+        method: "POST",
+        body: "data=" + encodeURIComponent(query)
+    });
+    if (!res.ok) throw new Error("Overpass request failed");
+
+    const data = await res.json();
+    const elements = data.elements || [];
+
+    const roads = elements.filter(el => el.type === "way" && el.tags?.highway);
+    const lamps = elements.filter(el => el.tags?.highway === "street_lamp");
+    const emergencyPlaces = elements.filter(el =>
+        ["police", "hospital", "clinic", "fire_station"].includes(el.tags?.amenity)
+    );
+
+    const litRoads = roads.filter(r => r.tags.lit === "yes").length;
+    const lightingRatio = roads.length ? litRoads / roads.length : 0.5;
+    const lampBoost = Math.min(1, lamps.length / 20);
+    const sLighting = Math.round((lightingRatio * 0.7 + lampBoost * 0.3) * 100);
+
+    const pavedRoads = roads.filter(r =>
+        ["asphalt", "concrete", "paving_stones"].includes(r.tags.surface)
+    ).length;
+    const sMaintenance = roads.length ? Math.round((pavedRoads / roads.length) * 100) : 65;
+
+    const highSpeedRoads = roads.filter(r =>
+        ["motorway", "trunk", "primary"].includes(r.tags.highway)
+    ).length;
+    const highSpeedRatio = roads.length ? highSpeedRoads / roads.length : 0;
+    const sRoadOsm = Math.max(10, Math.min(100, Math.round((1 - highSpeedRatio * 0.6) * 100)));
+
+    let minEmergencyKm = Infinity;
+    for (const place of emergencyPlaces) {
+        const pLat = place.lat ?? place.center?.lat;
+        const pLon = place.lon ?? place.center?.lon;
+        if (typeof pLat === "number" && typeof pLon === "number") {
+            const d = calculateDistance(lat, lon, pLat, pLon);
+            if (d < minEmergencyKm) minEmergencyKm = d;
+        }
+    }
+    const sEmergency = Number.isFinite(minEmergencyKm)
+        ? Math.max(10, Math.min(100, Math.round(100 * Math.exp(-minEmergencyKm / 4))))
+        : 35;
+
+    return { sLighting, sMaintenance, sRoadOsm, sEmergency };
+}
+
+function computeWeightedSafetyScore({ sCrime, sLighting, sMaintenance, sRoad, sEmergency }) {
+    const raw =
+        0.30 * sCrime +
+        0.20 * sLighting +
+        0.15 * sMaintenance +
+        0.15 * sRoad +
+        0.20 * sEmergency;
+    return Math.max(0, Math.min(100, Math.round(raw)));
+}
+
+async function calculateSafetyScore() {
+    const scoreEl = document.getElementById("current-safety-score");
+    const statusEl = document.getElementById("current-safety-status");
+    const statusTextEl = document.getElementById("safety-status-text");
+    const trendEl = document.getElementById("safety-trend-indicator");
+
+    if (!scoreEl) return;
+
+    scoreEl.innerText = "...";
+    if (statusEl) statusEl.innerText = "Calculating...";
+    if (statusTextEl) statusTextEl.innerText = "Tracking location & safety signals...";
+
+    try {
+        const pos = await getBrowserCoordinates();
+        const { latitude: lat, longitude: lon } = pos.coords;
+
+        const localityName = await reverseGeocodeLocality(lat, lon);
+        const ref = findNearestLocalitySafety(lat, lon, localityName);
+
+        let signals = { sLighting: 60, sMaintenance: 65, sRoadOsm: 65, sEmergency: 50 };
+        if (navigator.onLine) {
+            try {
+                signals = await fetchOsmSafetySignals(lat, lon);
+            } catch {
+                // Keep baseline OSM signals if Overpass times out
+            }
+        }
+
+        const combinedRoadScore = Math.round((ref.roadSafetyScore + signals.sRoadOsm) / 2);
+        const finalScore = computeWeightedSafetyScore({
+            sCrime: ref.crimeSafetyScore,
+            sLighting: signals.sLighting,
+            sMaintenance: signals.sMaintenance,
+            sRoad: combinedRoadScore,
+            sEmergency: signals.sEmergency
+        });
+
+        localStorage.setItem("current_safety_score", String(finalScore));
+        scoreEl.innerText = String(finalScore);
+
+        if (statusTextEl) {
+            const label = localityName || ref.name;
+            statusTextEl.innerText = `${label} (${ref.matchedBy === "locality" ? "Matched" : `Nearest: ${ref.name}`})`;
+        }
+
+        if (statusEl) {
+            statusEl.classList.remove("status-safe", "status-warning", "status-danger");
+            if (finalScore >= 70) {
+                statusEl.innerText = "Safe Zone";
+                statusEl.classList.add("status-safe");
+            } else if (finalScore >= 50) {
+                statusEl.innerText = "Moderate Caution";
+                statusEl.classList.add("status-warning");
+            } else {
+                statusEl.innerText = "High Caution";
+                statusEl.classList.add("status-danger");
+            }
+        }
+
+        if (trendEl) {
+            trendEl.innerText = `C:${ref.crimeSafetyScore} L:${signals.sLighting} E:${signals.sEmergency}`;
+        }
+    } catch (err) {
+        scoreEl.innerText = "--";
+        if (statusEl) statusEl.innerText = "Location Unavailable";
+        if (statusTextEl) {
+            statusTextEl.innerText =
+                err?.code === 1
+                    ? "Location permission denied. Allow location access in browser settings."
+                    : "Unable to read GPS location. Serve over localhost/HTTPS and check permissions.";
+        }
+    }
 }
 
 // Haversine formula for distance between two points (in km)
@@ -67,43 +449,6 @@ function deg2rad(deg) {
 }
 
 // Calculate the simulated safety score on the dashboard
-async function calculateSafetyScore() {
-    const currentScoreElement = document.getElementById('current-safety-score');
-    const currentStatusElement = document.getElementById('current-safety-status');
-
-    if (currentScoreElement && currentStatusElement) {
-        currentScoreElement.innerText = "Calculating...";
-        
-        try {
-            const loc = await getSimulatedCurrentLocation();
-            const safetyIntel = findNearestSafetyScore(loc.lat, loc.lon);
-            
-            // Replicate the values seen in image_0.png
-            currentScoreElement.innerText = safetyIntel.score;
-            currentStatusElement.innerText = safetyIntel.status;
-            
-            // Set trend indicator color, e.g., if safe, use text-up
-            const trendElement = document.getElementById('safety-trend-indicator');
-            if (safetyIntel.score >= 70) {
-                currentStatusElement.classList.add('status-safe');
-                trendElement.innerText = "+12%"; // Simulated trend from image_0.png
-                trendElement.classList.add('text-up');
-            } else if (safetyIntel.score >= 50) {
-                currentStatusElement.classList.add('status-warning');
-                trendElement.innerText = "-2%";
-                trendElement.classList.add('text-warning');
-            } else {
-                currentStatusElement.classList.add('status-danger');
-                trendElement.innerText = "-8%";
-                trendElement.classList.add('text-down');
-            }
-
-        } catch (error) {
-            currentScoreElement.innerText = "Error";
-            currentStatusElement.innerText = "Check Location Settings";
-        }
-    }
-}
 
 // --- 3. Persistent Data Management (Zones & Threats) ---
 
@@ -416,77 +761,8 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 
-async function updateDynamicSafetyScore() {
-    const scoreElement = document.getElementById('current-safety-score');
-    const statusElement = document.getElementById('safety-status-text');
-
-    // FIX 1: The "Guard" Clause
-    // This prevents "Cannot set properties of null" errors on pages like Settings or Routes.
-    if (!scoreElement) return; 
-
-    // Helper to keep AI Assistant and Dashboard synced
-    const updateStorage = (score) => {
-        localStorage.setItem('current_safety_score', score);
-    };
-
-    // 1. Check if Offline
-    if (!navigator.onLine) {
-        const cachedScore = localStorage.getItem('current_safety_score') || "85";
-        scoreElement.innerText = cachedScore;
-        if (statusElement) statusElement.innerText = "Offline Mode: Using cached safety data.";
-        return;
-    }
-
-    // 2. Online: Try to get Real Location
-    if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(async (position) => {
-            const lat = position.coords.latitude;
-            const lon = position.coords.longitude;
-
-            try {
-                // FIX 2: Correct API URL (Nominatim reverse search uses lat/lon params)
-                const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`, {
-                    headers: { 'User-Agent': 'SafepathAI_Student_Project' }
-                });
-                const data = await response.json();
-                
-                const calculatedScore = Math.floor(70 + (Math.random() * 25)); 
-                
-                scoreElement.innerText = calculatedScore;
-                updateStorage(calculatedScore); // Sync for AI Assistant
-
-                if (statusElement) {
-                    // Display area name or a fallback
-                    const areaName = data.address?.suburb || data.address?.city || "Current Area";
-                    statusElement.innerText = `Location verified: ${areaName}`;
-                }
-                
-                // FIX 3: Dynamic Styling
-                scoreElement.style.color = calculatedScore > 75 ? "var(--text-up)" : "var(--safe-orange)";
-
-            } catch (error) {
-                console.error("Geocoding failed", error);
-                fallbackToSimulated();
-            }
-        }, (geoError) => {
-            console.warn("Location access denied", geoError);
-            fallbackToSimulated();
-        });
-    } else {
-        fallbackToSimulated();
-    }
-
-    // FIX 4: Moved internal function to ensure it has access to scoreElement
-    function fallbackToSimulated() {
-        const fallbackScore = "78";
-        scoreElement.innerText = fallbackScore;
-        updateStorage(fallbackScore);
-        if (statusElement) statusElement.innerText = "Simulated Score (Location access denied)";
-    }
-}
-
 // Trigger the check on load
-document.addEventListener('DOMContentLoaded', updateDynamicSafetyScore);
+document.addEventListener('DOMContentLoaded', calculateSafetyScore);
 
 function updateProtectedDays() {
     const el = document.getElementById("protected-days");
@@ -523,11 +799,13 @@ document.addEventListener('DOMContentLoaded', function() {
     // updateDynamicSafetyScore(); <-- Delete or comment out this line
 });
 
-// Instead, add a click listener to the safety card itself or a new button
-const safetyCard = document.querySelector('.safety-score-card');
-if (safetyCard) {
-    safetyCard.addEventListener('click', updateDynamicSafetyScore);
-    safetyCard.style.cursor = "pointer"; // Makes it look clickable
+// Removed click-to-reload on .safety-score-card so only the refresh button reloads it
+const refreshSafetyBtn = document.getElementById('refresh-safety-btn');
+if (refreshSafetyBtn) {
+    refreshSafetyBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        calculateSafetyScore();
+    });
 }
 
 // --- Theme Switcher Logic ---
