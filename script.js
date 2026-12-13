@@ -255,7 +255,7 @@ function triggerOfflineSOS() {
     const time = new Date().toLocaleTimeString();
     
     // 2. Draft the Emergency Message
-    const sosMessage = `🚨 EMERGENCY ALERT (Safepath AI) 🚨\nLocation: https://www.google.com/maps?q=${lat},${lng}\nTime: ${time}\nStatus: User in potential danger. Please assist.`;
+    const sosMessage = `🚨 EMERGENCY ALERT (Safepath Assistant) 🚨\nLocation: https://www.google.com/maps?q=${lat},${lng}\nTime: ${time}\nStatus: User in potential danger. Please assist.`;
 
     // 3. Modern UI Confirmation
     const userConfirmed = confirm(
@@ -487,6 +487,23 @@ async function updateDynamicSafetyScore() {
 
 // Trigger the check on load
 document.addEventListener('DOMContentLoaded', updateDynamicSafetyScore);
+
+function updateProtectedDays() {
+    const el = document.getElementById("protected-days");
+    if (!el) return;
+
+    const now = new Date();
+    // Normalize both dates to local midnight so partial hours don't skew day counts
+    const currentMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const startMidnight = new Date(2026, 2, 10); // Month is 0-indexed: 2 = March
+
+    const msPerDay = 1000 * 60 * 60 * 24;
+    const diffDays = Math.floor((currentMidnight - startMidnight) / msPerDay);
+
+    el.textContent = Math.max(0, diffDays);
+  }
+
+document.addEventListener("DOMContentLoaded", updateProtectedDays);
 
 // Add this inside your DOMContentLoaded block in script.js
 const clearDataBtn = document.getElementById('clear-data-btn');

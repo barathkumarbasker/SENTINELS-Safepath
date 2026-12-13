@@ -9,7 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- CONFIGURATION ---
     const HF_TOKEN = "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"; 
     const MODEL_ID = "meta-llama/Meta-Llama-3-8B-Instruct";
-    const AI_SYSTEM_PROMPT = "You are SafePath AI, an urban security expert. Provide concise, predictive safety advice.";
+    const AI_SYSTEM_PROMPT = "You are SafePath Assistant AI, an urban security expert. Provide concise, predictive safety advice.";
 
     // --- HIGH-CAPACITY OFFLINE INTELLIGENCE ENGINE ---
 const OFFLINE_KNOWLEDGE = [
@@ -154,7 +154,7 @@ const OFFLINE_KNOWLEDGE = [
     // 6. CONVERSATIONAL
     {
         keys: ["hello", "hi", "hey", "greetings", "good morning", "good evening"],
-        response: () => "👋 <strong>Safepath AI active.</strong> Offline modules loaded. System standing by for safety queries. How can I protect you today?"
+        response: () => "👋 <strong>Safepath Assistant active.</strong> Offline modules loaded. System standing by for safety queries. How can I protect you today?"
     },
     {
         keys: ["thank you", "thanks", "great", "awesome", "good job"],
@@ -272,7 +272,7 @@ const OFFLINE_KNOWLEDGE = [
     // --- INITIALIZATION ---
     updateOnlineStatus();
     addMessage(`
-    👋 <strong>Welcome to Safepath AI!</strong><br>
+    👋 <strong>Welcome to Safepath Assistant!</strong><br>
     I am your comprehensive safety intelligence companion, operating 100% offline to keep your data secure.<br><br>
     🛡️ <strong>Core Features:</strong><br>
     • 📞 <strong>Emergency Helplines:</strong> Police, Women, Child, & Railway help.<br>
